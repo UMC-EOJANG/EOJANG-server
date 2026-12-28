@@ -1,0 +1,40 @@
+spring:
+  config:
+    import: "optional:file:./.env[.properties]"
+  profiles:
+    active: ${APP_PROFILE:default}
+  application:
+    name: EOJANG-server
+
+  datasource:
+    hikari:
+      connection-init-sql: "SET TIME ZONE 'Asia/Seoul'"
+
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+
+  data:
+    redis:
+      repositories:
+        enabled: false
+
+---
+spring:
+  config:
+    activate:
+      on-profile: local
+
+  datasource:
+    url: jdbc:postgresql://127.0.0.1:${POSTGRES_PORT:5432}/${POSTGRES_DB}
+    username: ${POSTGRES_USER}
+    password: ${POSTGRES_PASSWORD}
+
+  data:
+    redis:
+      host: 127.0.0.1
+      port: ${REDIS_PORT:6379}
+
+server:
+  address: 127.0.0.1

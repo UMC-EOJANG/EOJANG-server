@@ -20,6 +20,12 @@ spring:
       repositories:
         enabled: false
 
+springdoc:
+  api-docs:
+    enabled: false
+  swagger-ui:
+    enabled: false
+
 ---
 spring:
   config:
@@ -38,3 +44,15 @@ spring:
 
 server:
   address: 127.0.0.1
+
+---
+spring:
+  config:
+    activate:
+      on-profile: "(local | dev) & !prod"
+
+springdoc:
+  api-docs:
+    enabled: true
+  swagger-ui:
+    enabled: true

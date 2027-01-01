@@ -3,6 +3,14 @@
 낚시 활동을 기록하고, 잡은 물고기를 수집하며,
 다른 낚시인들과 경험을 공유할 수 있는 낚시 기록 서비스입니다.
 
+## 백엔드 팀원 및 역할 분담
+
+| 팀원 | 역할 | 담당 기능 |
+| --- | --- | --- |
+| 윤샘 | BE Lead | 프로젝트 공통 설정, 인프라, 회원·인증, 약관, 친구, 커뮤니티, 신고, 알림 |
+| 제이드 | BE | 출조, 낚시터, 조과 기록, 리포트, 통계, 어항, 경험치 및 배지 |
+| 제이 | BE | 이미지 업로드 및 전처리, AI 어종 분석, 어종 도감, 어종별 규정 |
+
 ## 기술 스택
 
 | 구분 | 기술 |
@@ -15,6 +23,62 @@
 | Test | JUnit, Testcontainers |
 | Infrastructure | Docker, Docker Compose |
 | CI | GitHub Actions |
+
+## 프로젝트 구조
+
+도메인별 패키지 구조를 사용하며, 각 도메인에 필요한 계층을 구성합니다.
+
+```text
+EOJANG-server
+├── .github
+│   ├── ISSUE_TEMPLATE
+│   ├── workflows
+│   └── PULL_REQUEST_TEMPLATE.md
+├── gradle
+│   └── wrapper
+├── src
+│   ├── main
+│   │   ├── java/com/eojang
+│   │   │   ├── common
+│   │   │   │   ├── code
+│   │   │   │   ├── config
+│   │   │   │   ├── entity
+│   │   │   │   ├── exception
+│   │   │   │   └── response
+│   │   │   └── EojangServerApplication.java
+│   │   └── resources
+│   │       └── application.yaml
+│   └── test
+│       └── java/com/eojang
+├── .env.example
+├── build.gradle
+├── compose.yaml
+└── settings.gradle
+```
+
+### 패키지 구성
+
+| 패키지 | 역할 |
+| --- | --- |
+| `common` | 공통 응답, 에러 코드, 예외 처리, 공통 설정 및 엔티티 |
+| `domain` | 도메인별 비즈니스 로직 및 데이터 접근 |
+| `security` | 인증·인가 및 보안 설정 |
+| `infra` | 외부 API, Object Storage 등 외부 시스템 연동 |
+
+각 도메인은 기능 구현 시 다음 구조를 기준으로 구성합니다.
+
+```text
+domain
+└── member
+    ├── controller
+    ├── service
+    ├── repository
+    ├── entity
+    ├── dto
+    │   ├── request
+    │   └── response
+    └── code
+```
 
 ## 로컬 실행 방법
 
@@ -47,13 +111,47 @@ docker compose up -d --wait
 
 테스트는 Testcontainers를 사용하므로 Docker가 실행 중이어야 합니다.
 
+## API 문서
+
+`local`, `dev` 프로필에서는 Swagger UI를 통해 API 명세를 확인하고
+요청을 테스트할 수 있습니다.
+
+| 구분 | 로컬 접속 주소 |
+| --- | --- |
+| Swagger UI | http://localhost:8080/swagger-ui/index.html |
+| OpenAPI JSON | http://localhost:8080/v3/api-docs |
+
 ## 브랜치 전략
 
 | 브랜치 | 용도 |
 | --- | --- |
 | `main` | 운영 및 배포 |
 | `dev` | 개발 통합 |
-| `type/issue-feature` | 기능별 개발 |
+| `type/issue-feature` | 기능별 개발 및 유지보수 |
 
-기능 개발 브랜치는 `dev`에서 분기하고,
-작업 완료 후 `dev`를 대상으로 Pull Request를 생성합니다.
+### 작업 흐름
+
+1. 작업할 이슈를 생성합니다.
+2. `dev`에서 작업 브랜치를 생성합니다.
+3. 작업 완료 후 `dev`를 대상으로 Pull Request를 생성합니다.
+4. 빌드 및 테스트 통과 후 리뷰어 1명 이상의 승인을 받아 병합합니다.
+5. 배포 시 `dev`에서 `main`으로 Pull Request를 생성합니다.
+
+모든 Pull Request는 `Create a merge commit` 방식으로 병합합니다.
+
+### 브랜치 이름 예시
+
+- `feat/12-login`
+- `fix/15-token-expiration`
+- `docs/18-update-readme`
+
+## 개발 일정
+
+| 기간 | 주요 작업 |
+| --- | --- |
+| 2026.12.28 ~ 2027.01.03 | 요구사항 분석, MVP 범위 확정, 협업 규칙 및 프로젝트 초기 설정 |
+| 2027.01.04 ~ 2027.01.10 | ERD 확정, DB 마이그레이션, 엔티티 매핑 및 API 명세 작성 |
+| 2027.01.11 ~ 2027.01.17 | MVP 핵심 기능 개발 (P0, P1) |
+| 2027.01.18 ~ 2027.01.24 | 서버 배포, 프론트엔드 연동 및 MVP QA |
+| 2027.01.25 ~ 2027.01.31 | 부가 기능 개발 (P2, P3) |
+| 2027.02.01 ~ 2027.02.10 | 종합 QA, 오류 수정 및 서비스 안정화 |

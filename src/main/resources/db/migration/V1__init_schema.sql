@@ -221,8 +221,17 @@ CREATE TABLE media_asset
     CHECK (purpose IN ('POST', 'CATCH')),
     CHECK (processing_status IN ('PENDING', 'PROCESSING', 'READY', 'FAILED')),
     CHECK ((purpose = 'CATCH') = (trip_id IS NOT NULL)),
-    CHECK ((processing_status = 'FAILED') = (error_code IS NOT NULL))
+    CHECK ((processing_status = 'FAILED') = (error_code IS NOT NULL)),
+    CONSTRAINT ck_media_asset_catch_ready CHECK (
+        purpose <> 'CATCH'
+            OR processing_status <> 'READY'
+            OR (uploader_id IS NOT NULL AND file_hash IS NOT NULL)
+        )
 );
+
+CREATE UNIQUE INDEX uq_media_asset_catch_file
+    ON media_asset (uploader_id, file_hash)
+    WHERE purpose = 'CATCH' AND processing_status = 'READY';
 
 CREATE TABLE ai_config
 (

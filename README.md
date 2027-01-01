@@ -23,6 +23,7 @@
 | Test | JUnit, Testcontainers |
 | Infrastructure | Docker, Docker Compose |
 | CI | GitHub Actions |
+| DB Migration | Flyway |
 
 ## 프로젝트 구조
 
@@ -47,6 +48,8 @@ EOJANG-server
 │   │   │   │   └── response
 │   │   │   └── EojangServerApplication.java
 │   │   └── resources
+│   │       ├── db/migration
+│   │       │   └── V1__init_schema.sql
 │   │       └── application.yaml
 │   └── test
 │       └── java/com/eojang
@@ -120,6 +123,33 @@ docker compose up -d --wait
 | --- | --- |
 | Swagger UI | http://localhost:8080/swagger-ui/index.html |
 | OpenAPI JSON | http://localhost:8080/v3/api-docs |
+
+## 데이터베이스 마이그레이션
+
+데이터베이스 스키마 변경은 Flyway를 통해 관리합니다.
+
+### 작성 규칙
+
+- 경로는 `src/main/resources/db/migration`을 사용합니다.
+- 파일명은 `V{버전}__{변경_내용}.sql` 형식을 사용합니다.
+- 변경 내용은 영문 소문자와 snake_case로 작성합니다.
+- 이미 공유 환경에 적용된 마이그레이션 파일은 수정하거나 삭제하지 않습니다.
+- 스키마 변경이 필요한 경우 새로운 마이그레이션 파일을 추가합니다.
+- 엔티티 변경에 따른 스키마 변경 사항은 동일한 PR에 포함합니다.
+
+### 파일명 예시
+
+- `V1__init_schema.sql`
+- `V2__add_member_profile.sql`
+- `V3__create_notification_index.sql`
+
+### 버전 충돌 방지
+
+- 마이그레이션 작성 전 최신 `dev` 브랜치의 버전을 확인합니다.
+- 다음 버전 번호를 사용하여 작성합니다.
+- PR 병합 전 최신 `dev` 브랜치를 반영하고 버전 중복 여부를 확인합니다.
+- 버전이 중복된 경우 나중에 병합하는 작업자가 미공유 파일의 버전을 변경합니다.
+- 변경 후 빌드 및 테스트를 통해 마이그레이션을 검증합니다.
 
 ## 브랜치 전략
 
